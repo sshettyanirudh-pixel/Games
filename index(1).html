@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Carnival</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7d6;--ink:#2b1055;--card:#fff;--pink:#ff3d8b;--sky:#19b5fe;--lime:#8ee000;--sun:#ffc400;--vio:#7b2ff7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1c0b3a;--ink:#fff3fb;--card:#32175f;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Nunito,sans-serif;font-weight:500;background:var(--bg);color:var(--ink);text-align:center}
+h1,h2{font-family:'Lilita One',cursive;font-weight:400}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px;background:var(--vio)}
+nav a{color:#fff;text-decoration:none;font-weight:800;white-space:nowrap;padding:6px 12px;border-radius:20px;background:#ffffff2b}
+header{padding:70px 16px;background:linear-gradient(120deg,var(--pink),var(--vio),var(--sky));color:#fff}
+header h1{font-size:clamp(3rem,13vw,7rem);line-height:1;text-shadow:5px 5px 0 var(--ink)}
+header p{font-size:1.2rem;margin:18px}
+section{padding:50px 14px;scroll-margin-top:50px;border-bottom:10px dotted var(--pink)}
+h2{font-size:2.4rem;margin-bottom:14px}
+.box{max-width:520px;margin:auto;background:var(--card);border:4px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 var(--sun);padding:20px}
+button,.btn{font:800 1rem Nunito,sans-serif;border:3px solid #2b1055;border-radius:14px;background:var(--sun);color:#2b1055;padding:10px 16px;margin:5px;cursor:pointer}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:4px solid var(--sky)}
+.opts button{display:block;width:100%;margin:8px 0}
+.grid{display:grid;gap:6px;max-width:330px;margin:14px auto}
+.grid button{aspect-ratio:1;margin:0;padding:0;font-size:1.7rem;background:var(--lime)}
+.msg{font-weight:800;font-size:1.15rem;margin:10px;min-height:1.5em}
+#disco{font-size:5rem;margin:10px}
+.on #disco{animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flip{animation:spin 1.2s}
+#run{position:relative;transition:.15s;background:var(--pink)}
+canvas{width:100%;background:#fff;border-radius:12px;touch-action:none}
+footer{padding:30px;background:var(--ink);color:var(--bg)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}}
+
+nav{justify-content:safe center;box-shadow:0 4px 14px #0003}
+header{padding:80px 16px;border-radius:0 0 40px 40px}
+header h1{text-shadow:0 6px 0 #2b105566}
+section{border:0;padding:56px 14px;background:color-mix(in srgb,var(--c,var(--pink)) 18%,var(--bg))}
+section:nth-of-type(4n+2){--c:var(--sky)}
+section:nth-of-type(4n+3){--c:var(--lime)}
+section:nth-of-type(4n){--c:var(--sun)}
+.box{border:0;border-top:10px solid var(--c,var(--pink));box-shadow:0 12px 30px #2b105533}
+button{border:0;box-shadow:0 4px 0 #2b105566}
+.nums{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:10px 0}
+.nums span{width:38px;padding:7px 0;border-radius:8px;background:var(--sky);color:#2b1055;font-weight:800}
+</style>
+</head>
+<body>
+<nav>
+<a href="#quiz">Quiz</a><a href="#iq">IQ</a><a href="#sos">SOS</a><a href="#ttt">Tic Tac Toe</a><a href="#music">Music Stop</a><a href="#memory">Memory</a><a href="#tap">Speed Tap</a><a href="#react">Reaction</a><a href="#jumble">Jumble</a><a href="#slide">Puzzle</a><a href="#paint">Paint</a><a href="#mind">Mind Reader</a><a href="#sike">Don’t Click</a>
+</nav>
+<header>
+<h1>Brain Carnival</h1>
+<p>Thirteen fun stalls. One champion. Are you ready?</p>
+<input id="name" placeholder="Type your name" aria-label="Your name" style="padding:12px;border-radius:12px;border:3px solid #2b1055">
+<button onclick="hello()">Enter the carnival</button>
+<p id="hi"></p>
+<p>Total stars: <b id="stars">0</b> ⭐</p>
+</header>
+
+<section id="quiz"><h2>🎯 Super Quiz</h2><div class="box" id="qz"></div></section>
+<section id="iq"><h2>🧠 IQ Challenge</h2><div class="box" id="iqz"></div></section>
+
+<section id="sos"><h2>🆘 SOS Battle</h2><div class="box">
+<p>2 players. Make S-O-S in any line to score and play again.</p>
+<button onclick="pick('S')">Use S</button><button onclick="pick('O')">Use O</button><button onclick="sosStart()">Restart</button>
+<p class="msg" id="sosm"></p><div class="grid" id="sosg" style="grid-template-columns:repeat(5,1fr)"></div>
+</div></section>
+
+<section id="ttt"><h2>❌⭕ Tic Tac Toe</h2><div class="box">
+<button onclick="tStart(false)">2 players</button><button onclick="tStart(true)">Play computer</button>
+<p class="msg" id="tm"></p><div class="grid" id="tg" style="grid-template-columns:repeat(3,1fr)"></div>
+</div></section>
+
+<section id="music"><h2>🎵 Music Stop</h2><div class="box" id="mbox">
+<p>Dance while the music plays. Freeze when it stops!</p>
+<div id="disco">🪩</div><p class="msg" id="mm">Turn your volume up</p>
+<button onclick="mStart()">Start music</button><button onclick="mStop('Stopped')">Stop</button>
+</div></section>
+
+<section id="memory"><h2>🃏 Memory Match</h2><div class="box">
+<p class="msg" id="mem"></p><div class="grid" id="memg" style="grid-template-columns:repeat(4,1fr)"></div><button onclick="memStart()">Shuffle again</button>
+</div></section>
+
+<section id="tap"><h2>⚡ Speed Tap</h2><div class="box">
+<p>How many taps in 10 seconds?</p><button id="tapb" style="font-size:2rem;background:var(--sky)" onclick="tap()">TAP</button><p class="msg" id="tapm">Best: 0</p>
+</div></section>
+
+<section id="react"><h2>🚦 Reaction Speed</h2><div class="box">
+<p>Press Start, wait for green, then tap fast.</p><button id="rb" style="width:100%;height:150px;font-size:1.6rem">Start</button><p class="msg" id="rm"></p>
+</div></section>
+
+<section id="jumble"><h2>🔤 Word Jumble</h2><div class="box">
+<p class="msg" id="jw"></p><input id="ja" aria-label="Your answer" placeholder="Your answer" style="padding:10px;border-radius:12px;border:3px solid #2b1055;max-width:100%">
+<button onclick="jCheck()">Check</button><button onclick="jNext()">Skip</button><p class="msg" id="jm"></p>
+</div></section>
+
+<section id="slide"><h2>🧩 Slide Puzzle</h2><div class="box">
+<p class="msg" id="pm"></p><div class="grid" id="pg" style="grid-template-columns:repeat(3,1fr)"></div><button onclick="pStart()">New puzzle</button>
+</div></section>
+
+<section id="paint"><h2>🎨 Rainbow Paint</h2><div class="box">
+<canvas id="cv" width="480" height="320" aria-label="Drawing board"></canvas><button onclick="cx.clearRect(0,0,480,320)">Clear</button>
+</div></section>
+
+<section id="mind"><h2>🔮 Mind Reader</h2><div class="box">
+<p class="msg" id="mt"></p><div id="mcard" class="nums"></div><div id="mbtn"></div>
+</div></section>
+
+<section id="sike"><h2>🚫 Do Not Click</h2><div class="box">
+<p class="msg" id="sm">Seriously. Do not.</p><button id="run" onclick="sike()">Click me</button>
+</div></section>
+
+<footer>Made with ❤️ for the school competition</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+let stars=0;
+function star(n){stars+=n;$('stars').textContent=stars}
+function hello(){$('hi').textContent='Welcome, '+($('name').value.trim()||'Champion')+'! 🎉'}
+
+// Quiz and IQ: the first option is always the correct one (shuffled on screen)
+const quizQ=[['Which is the Red Planet?','Mars','Venus','Jupiter'],['Which is the largest ocean?','Pacific','Atlantic','Indian'],['What is 7 × 8?','56','54','64'],['Which gas do plants take in?','Carbon dioxide','Oxygen','Helium'],['How many continents are there?','7','5','6'],['Fastest land animal?','Cheetah','Lion','Horse'],['H2O is…','Water','Salt','Air'],['Who patented the telephone in 1876?','Alexander Graham Bell','Thomas Edison','Isaac Newton']];
+const iqQ=[['2, 6, 12, 20, 30, ?','42','40','36'],['Book is to reading as fork is to…','Eating','Kitchen','Spoon'],['Odd one out?','Carrot','Apple','Mango'],['All Bips are Bops. All Bops are Bams. Are all Bips Bams?','Yes','No','Cannot tell'],['Angle between clock hands at 3:00?','90°','45°','180°'],['5 machines make 5 toys in 5 minutes. 100 machines make 100 toys in…','5 minutes','100 minutes','20 minutes']];
+function runQuiz(el,list){
+ let i=0,s=0;
+ const show=()=>{
+  const b=$(el);b.innerHTML='';
+  const p=document.createElement('p');p.className='msg';b.append(p);
+  const o=document.createElement('div');o.className='opts';b.append(o);
+  const add=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;o.append(x);return x};
+  if(i==list.length){p.textContent=`You scored ${s}/${list.length} ${s>list.length/2?'🏆':'💪'}`;add('Play again',()=>runQuiz(el,list));return}
+  const [q,...a]=list[i];p.textContent=`${i+1}. ${q}`;
+  let done=false;
+  mix(a).forEach(t=>add(t,e=>{
+   if(done)return;done=true;
+   const ok=t==a[0];if(ok){s++;star(1)}
+   e.target.style.background=ok?'var(--lime)':'var(--pink)';
+   p.textContent=ok?'Correct! ✅':'Answer: '+a[0];
+   setTimeout(()=>{i++;show()},1200)
+  }))
+ };show()
+}
+
+function cells(id,n,fn){const g=$(id);g.innerHTML='';return[...Array(n)].map((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Square '+(i+1));b.onclick=()=>fn(i);g.append(b);return b})}
+
+// SOS
+let sg,sc,sl,sp,pts;
+function sosStart(){sg=Array(25).fill('');sl='S';sp=0;pts=[0,0];sc=cells('sosg',25,sosPlay);sosMsg()}
+function pick(l){sl=l;sosMsg()}
+function sosMsg(end){$('sosm').textContent=end||`Player ${sp+1}’s turn (${sl}) | P1: ${pts[0]}  P2: ${pts[1]}`}
+function sosCount(){
+ let n=0;const at=(r,c)=>r>=0&&r<5&&c>=0&&c<5?sg[r*5+c]:'';
+ for(let r=0;r<5;r++)for(let c=0;c<5;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]])
+  if(at(r,c)+at(r+dr,c+dc)+at(r+2*dr,c+2*dc)=='SOS')n++;
+ return n
+}
+function sosPlay(i){
+ if(sg[i])return;
+ const before=sosCount();sg[i]=sl;sc[i].textContent=sl;
+ const got=sosCount()-before;
+ if(got){pts[sp]+=got;star(got)}else sp=1-sp;
+ sosMsg(sg.every(x=>x)?(pts[0]==pts[1]?'Draw!':`Player ${pts[0]>pts[1]?1:2} wins!`)+` ${pts[0]}-${pts[1]}`:'')
+}
+
+// Tic Tac Toe
+let tb,tc,turn,bot,over,wait;
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const win=p=>lines.some(l=>l.every(i=>tb[i]==p));
+function tStart(b){clearTimeout(wait);bot=b;over=false;turn='X';tb=Array(9).fill('');tc=cells('tg',9,i=>{if(!(bot&&turn=='O'))tPlay(i)});$('tm').textContent='X starts'}
+function tPlay(i){
+ if(over||tb[i])return;
+ tb[i]=turn;tc[i].textContent=turn;
+ if(win(turn)){over=true;star(2);$('tm').textContent=turn+' wins! 🎉';return}
+ if(tb.every(x=>x)){over=true;$('tm').textContent='Draw!';return}
+ turn=turn=='X'?'O':'X';$('tm').textContent=turn+'’s turn';
+ if(bot&&turn=='O')wait=setTimeout(()=>tPlay(botMove()),400)
+}
+function botMove(){
+ const free=tb.map((v,i)=>v?-1:i).filter(i=>i>=0);
+ for(const p of['O','X'])for(const i of free){tb[i]=p;const w=win(p);tb[i]='';if(w)return i}
+ return free.includes(4)?4:mix(free)[0]
+}
+
+// Music Stop (tune is made by the browser, so no audio file is needed)
+let ac,beat,end;
+const tune=[523,659,784,659,880,784,659,587];
+function mStart(){
+ mStop('');ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+ let n=0;$('mbox').classList.add('on');$('mm').textContent='DANCE! 💃';
+ beat=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=tune[n++%8];g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.2);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)},220);
+ end=setTimeout(()=>mStop('FREEZE! 🥶'),4000+Math.random()*9000)
+}
+function mStop(t){clearInterval(beat);clearTimeout(end);$('mbox').classList.remove('on');$('mm').textContent=t}
+
+// Memory
+let open,found,moves;
+function memStart(){
+ const d=mix([...'🍕🚀🐼🌈⚽🎸🦄🍩'].flatMap(x=>[x,x]));open=[];found=0;moves=0;$('mem').textContent='Find all 8 pairs';
+ const c=cells('memg',16,i=>{
+  if(open.length>1||c[i].textContent)return;
+  c[i].textContent=d[i];open.push(i);
+  if(open.length<2)return;
+  moves++;const[a,b]=open;
+  if(d[a]==d[b]){open=[];found++;star(1);$('mem').textContent=found==8?`You won in ${moves} moves! 🏆`:`Pairs: ${found}`}
+  else{const o=open;setTimeout(()=>{if(o!==open)return;c[a].textContent=c[b].textContent='';open=[]},700)}
+ })
+}
+
+// Speed tap
+let taps=0,live=false,best=0,lock=false;
+function tap(){
+ if(lock)return;
+ if(!live){live=true;taps=0;setTimeout(()=>{live=false;lock=true;best=Math.max(best,taps);$('tapm').textContent=`Time! ${taps} taps. Best: ${best}`;setTimeout(()=>lock=false,1500)},10000)}
+ $('tapm').textContent='Taps: '+(++taps)
+}
+
+// Paint
+const cv=$('cv'),cx=cv.getContext('2d');let hue=0,last;
+const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*480/r.width,(e.clientY-r.top)*320/r.height]};
+cv.onpointerdown=e=>{last=pos(e);cv.setPointerCapture(e.pointerId)};
+cv.onpointerup=cv.onpointercancel=()=>last=null;
+cv.onpointermove=e=>{if(!last)return;const p=pos(e);cx.strokeStyle=`hsl(${hue+=4},90%,55%)`;cx.lineWidth=9;cx.lineCap='round';cx.beginPath();cx.moveTo(...last);cx.lineTo(...p);cx.stroke();last=p};
+
+// Mind reader: each card stands for one binary digit of the secret number
+let bit,total;
+function mBtn(list){$('mbtn').innerHTML='';for(const[t,f]of list){const b=document.createElement('button');b.textContent=t;b.onclick=f;$('mbtn').append(b)}}
+function mStart2(){$('mt').textContent='Think of any number from 1 to 63. Keep it secret!';$('mcard').textContent='';mBtn([['I have one',()=>{bit=0;total=0;mCard()}]])}
+function mCard(){
+ if(bit==6){$('mcard').textContent='';$('mt').textContent=total?`Your number is ${total}! 🤯`:'Hmm, that number is not from 1 to 63.';mBtn([['Read my mind again',mStart2]]);return}
+ const v=1<<bit;$('mt').textContent=`Card ${bit+1} of 6: is your number here?`;
+ $('mcard').innerHTML=[...Array(63)].map((_,i)=>i+1).filter(x=>x&v).map(x=>`<span>${x}</span>`).join('');
+ mBtn([['Yes',()=>{total+=v;bit++;mCard()}],['No',()=>{bit++;mCard()}]])
+}
+
+// The surprise
+let dodge=0;
+function sike(){
+ const b=$('run');
+ if(dodge<5){dodge++;b.style.left=(Math.random()*200-100)+'px';b.style.top=(Math.random()*80-40)+'px';$('sm').textContent=['SIKE! 😜','Too slow!','Missed me!','Nope!','Okay, one more…'][dodge-1];return}
+ dodge=0;b.style.left=b.style.top='0';$('sm').textContent='You caught me! The whole page says well done 🎊';
+ document.body.classList.add('flip');setTimeout(()=>document.body.classList.remove('flip'),1200);star(5)
+}
+
+// Reaction speed
+let rs='idle',rt,t0,rbest=0;
+$('rb').onpointerdown=$('rb').onkeydown=e=>{
+ if(e.key&&(e.repeat||!['Enter',' '].includes(e.key)))return;
+ e.preventDefault();const b=$('rb');
+ if(rs=='idle'){rs='wait';b.textContent='Wait…';b.style.background='var(--pink)';$('rm').textContent='';
+  rt=setTimeout(()=>{rs='go';t0=performance.now();b.textContent='TAP NOW!';b.style.background='var(--lime)'},1500+Math.random()*3000);return}
+ if(rs=='wait'){clearTimeout(rt);$('rm').textContent='Too soon! Try again.'}
+ else{const ms=Math.round(performance.now()-t0);rbest=rbest?Math.min(rbest,ms):ms;$('rm').textContent=`${ms} ms. Best: ${rbest} ms`;if(ms<400)star(1)}
+ rs='idle';b.textContent='Start';b.style.background='var(--sun)'
+};
+
+// Word jumble
+const words=['SCHOOL','PLANET','GARDEN','ROCKET','PENCIL','MONKEY','BRIDGE','CASTLE'];
+let word='',solved=false;
+function jNext(){
+ const old=word;do word=mix(words)[0];while(word==old);
+ let j;do j=mix([...word]).join('');while(j==word);
+ solved=false;$('jw').textContent=j;$('ja').value='';$('jm').textContent='Unscramble the word'
+}
+function jCheck(){
+ if(solved)return;
+ if($('ja').value.trim().toUpperCase()!=word){$('jm').textContent='Not yet, try again';return}
+ solved=true;star(1);$('jm').textContent='Correct! 🎉';setTimeout(jNext,1200)
+}
+
+// Slide puzzle: shuffled with legal moves, so it can always be solved
+let pz,pc,pn,pdone;
+const near=(a,b)=>Math.abs(a%3-b%3)+Math.abs((a/3|0)-(b/3|0))==1;
+const solvedP=()=>pz.every((v,i)=>v==(i+1)%9);
+function swap(i){const e=pz.indexOf(0);[pz[e],pz[i]]=[pz[i],pz[e]]}
+function pDraw(){pc.forEach((b,i)=>{b.textContent=pz[i]||'';b.style.visibility=pz[i]?'visible':'hidden'})}
+function pStart(){
+ pz=[1,2,3,4,5,6,7,8,0];pn=0;pdone=false;
+ do for(let k=0;k<100;k++){const e=pz.indexOf(0);swap(mix([...pz.keys()].filter(i=>near(i,e)))[0])}while(solvedP());
+ pc=cells('pg',9,i=>{
+  if(pdone||!near(i,pz.indexOf(0)))return;
+  swap(i);pn++;pDraw();pdone=solvedP();
+  $('pm').textContent=pdone?`Solved in ${pn} moves! 🏆`:`Moves: ${pn}`;if(pdone)star(5)
+ });
+ pDraw();$('pm').textContent='Put 1 to 8 in order'
+}
+
+mStart2();jNext();pStart();runQuiz('qz',quizQ);runQuiz('iqz',iqQ);sosStart();tStart(false);memStart();
+</script>
+</body>
+</html>
